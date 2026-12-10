@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Print Cloudflare Access service-token headers as JSON for an MCP headersHelper.
+# Secrets come from 1Password at connect time; nothing is stored on disk.
+#
+# Usage: cf-access-mcp-headers OP_REF_CLIENT_ID OP_REF_CLIENT_SECRET
+# Example (Claude Code):
+#   "headersHelper": "~/.local/bin/cf-access-mcp-headers 'op://vault/item/CF-Access-Client-Id' 'op://vault/item/CF-Access-Client-Secret'"
+set -euo pipefail
+if [[ $# -ne 2 ]]; then
+  printf 'Usage: %s OP_REF_CLIENT_ID OP_REF_CLIENT_SECRET\n' "${0##*/}" >&2
+  exit 2
+fi
+id=$(op read --no-newline -- "$1")
+secret=$(op read --no-newline -- "$2")
+jq -cn --arg id "$id" --arg secret "$secret" \
+  '{"CF-Access-Client-Id": $id, "CF-Access-Client-Secret": $secret}'
